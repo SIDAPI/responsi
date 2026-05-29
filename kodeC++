@@ -1,0 +1,347 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+
+using namespace std;
+
+int nomorAntrian[100];
+string nama[100];
+int umur[100];
+string keluhan[100];
+string poli[100];
+
+int jumlahPasien = 0;
+int totalDilayani = 0;
+int nomorBerikutnya = 1;
+
+int nomorRiwayat[100];
+string namaRiwayat[100];
+int umurRiwayat[100];
+string keluhanRiwayat[100];
+string poliRiwayat[100];
+
+int jumlahRiwayat = 0;
+
+void tambahPasien() {
+
+    cout << "\n===== PENDAFTARAN PASIEN =====\n";
+
+    nomorAntrian[jumlahPasien] = nomorBerikutnya++;
+
+    cin.ignore();
+
+    cout << "Nama Pasien : ";
+    getline(cin, nama[jumlahPasien]);
+
+    cout << "Umur        : ";
+    cin >> umur[jumlahPasien];
+
+    cin.ignore();
+
+    cout << "Keluhan     : ";
+    getline(cin, keluhan[jumlahPasien]);
+
+    int pilihPoli;
+
+    cout << "\nPilih Poli\n";
+    cout << "1. Umum\n";
+    cout << "2. Gigi\n";
+    cout << "3. Anak\n";
+    cout << "Pilihan : ";
+    cin >> pilihPoli;
+
+    switch(pilihPoli) {
+
+        case 1:
+            poli[jumlahPasien] = "Umum";
+            break;
+
+        case 2:
+            poli[jumlahPasien] = "Gigi";
+            break;
+
+        case 3:
+            poli[jumlahPasien] = "Anak";
+            break;
+
+        default:
+            poli[jumlahPasien] = "Tidak Ada";
+    }
+
+    cout << "\nPendaftaran berhasil!\n";
+    cout << "Nomor antrian anda : "
+         << nomorAntrian[jumlahPasien] << endl;
+
+	nomorRiwayat[jumlahRiwayat] = nomorAntrian[jumlahPasien];
+	namaRiwayat[jumlahRiwayat] = nama[jumlahPasien];
+	umurRiwayat[jumlahRiwayat] = umur[jumlahPasien];
+	keluhanRiwayat[jumlahRiwayat] = keluhan[jumlahPasien];
+	poliRiwayat[jumlahRiwayat] = poli[jumlahPasien];
+
+	jumlahRiwayat++;
+
+    jumlahPasien++;
+}
+
+void tampilkanPasien() {
+
+    cout << "\n===== DAFTAR ANTRIAN PASIEN =====\n";
+
+    if (jumlahPasien == 0) {
+        cout << "Belum ada pasien.\n";
+        return;
+    }
+
+    for (int i = 0; i < jumlahPasien; i++) {
+
+        cout << "\nData Pasien Ke-" << i + 1 << endl;
+        cout << "Nomor Antrian : " << nomorAntrian[i] << endl;
+        cout << "Nama          : " << nama[i] << endl;
+        cout << "Umur          : " << umur[i] << endl;
+        cout << "Keluhan       : " << keluhan[i] << endl;
+        cout << "Poli          : " << poli[i] << endl;
+    }
+}
+
+void hapusPasien() {
+
+    int nomor;
+    bool ditemukan = false;
+
+    cout << "\nMasukkan nomor antrian yang dihapus : ";
+    cin >> nomor;
+
+    for (int i = 0; i < jumlahPasien; i++) {
+
+        if (nomorAntrian[i] == nomor) {
+
+            for (int j = i; j < jumlahPasien - 1; j++) {
+
+                nomorAntrian[j] = nomorAntrian[j + 1];
+                nama[j] = nama[j + 1];
+                umur[j] = umur[j + 1];
+                keluhan[j] = keluhan[j + 1];
+                poli[j] = poli[j + 1];
+            }
+
+            jumlahPasien--;
+            ditemukan = true;
+
+            cout << "Data pasien berhasil dihapus.\n";
+            break;
+        }
+    }
+
+    if (!ditemukan) {
+        cout << "Nomor antrian tidak ditemukan.\n";
+    }
+}
+
+void panggilPasien() {
+
+    if (jumlahPasien == 0) {
+
+        cout << "\nTidak ada pasien dalam antrian.\n";
+        return;
+    }
+
+    cout << "\n===== MEMANGGIL PASIEN =====\n";
+    cout << "Nomor Antrian : " << nomorAntrian[0] << endl;
+    cout << "Nama          : " << nama[0] << endl;
+    cout << "Poli          : " << poli[0] << endl;
+
+    for (int i = 0; i < jumlahPasien - 1; i++) {
+
+        nomorAntrian[i] = nomorAntrian[i + 1];
+        nama[i] = nama[i + 1];
+        umur[i] = umur[i + 1];
+        keluhan[i] = keluhan[i + 1];
+        poli[i] = poli[i + 1];
+    }
+
+    jumlahPasien--;
+    totalDilayani++;
+
+    cout << "\nPasien telah dilayani.\n";
+}
+
+void totalPasien() {
+
+    cout << "\nTotal pasien yang telah dilayani : "
+         << totalDilayani << endl;
+}
+
+void simpanLaporan() {
+
+    ofstream file("laporan_pasien.txt");
+
+    if (!file.is_open()) {
+
+        cout << "File gagal dibuat.\n";
+        return;
+    }
+
+    file << "===== LAPORAN PASIEN VINA KLINIK =====\n\n";
+
+    for (int i = 0; i < jumlahRiwayat; i++) {
+
+        file << "Data Pasien Ke-" << i + 1 << endl;
+        file << "Nomor Antrian : " << nomorRiwayat[i] << endl;
+        file << "Nama          : " << namaRiwayat[i] << endl;
+        file << "Umur          : " << umurRiwayat[i] << endl;
+        file << "Keluhan       : " << keluhanRiwayat[i] << endl;
+        file << "Poli          : " << poliRiwayat[i] << endl;
+        file << "-----------------------------\n";
+    }
+
+    file << "\nTotal Dilayani : " << totalDilayani << endl;
+
+    file.close();
+
+    cout << "\nLaporan berhasil disimpan.\n";
+}
+
+void menuAdmin() {
+
+    string username, password;
+
+    cout << "\n===== LOGIN ADMIN =====\n";
+
+    cout << "Username : ";
+    cin >> username;
+
+    cout << "Password : ";
+    cin >> password;
+
+    if (username != "admin" || password != "1234") {
+
+        cout << "\nLogin gagal!\n";
+        return;
+    }
+
+    cout << "\nLogin berhasil!\n";
+
+    int menu;
+
+    do {
+
+        cout << "\n===== MENU ADMIN =====\n";
+        cout << "1. Menambahkan data pasien baru\n";
+        cout << "2. Lihat Daftar Pasien\n";
+        cout << "3. Hapus Data Pasien\n";
+        cout << "4. Panggil Pasien\n";
+        cout << "5. Total Pasien Dilayani\n";
+        cout << "6. Simpan Laporan\n";
+        cout << "7. Kembali\n";
+        cout << "Pilih Menu : ";
+        cin >> menu;
+
+        switch(menu) {
+
+            case 1:
+                tambahPasien();
+                break;
+
+            case 2:
+                tampilkanPasien();
+                break;
+
+            case 3:
+                hapusPasien();
+                break;
+
+            case 4:
+                panggilPasien();
+                break;
+
+            case 5:
+                totalPasien();
+                break;
+
+            case 6:
+                simpanLaporan();
+                break;
+
+            case 7:
+                cout << "\nKembali ke menu utama.\n";
+                break;
+
+            default:
+                cout << "\nMenu tidak tersedia.\n";
+        }
+
+    } while(menu != 7);
+}
+
+void menuPasien() {
+
+    int menu;
+
+    do {
+
+        cout << "\n===== MENU PASIEN =====\n";
+        cout << "1. Daftar Pasien\n";
+        cout << "2. Lihat Antrian\n";
+        cout << "3. Kembali\n";
+        cout << "Pilih Menu : ";
+        cin >> menu;
+
+        switch(menu) {
+
+            case 1:
+                tambahPasien();
+                break;
+
+            case 2:
+                tampilkanPasien();
+                break;
+
+            case 3:
+                cout << "\nKembali ke menu utama.\n";
+                break;
+
+            default:
+                cout << "\nMenu tidak tersedia.\n";
+        }
+
+    } while(menu != 3);
+}
+
+int main() {
+
+    int pilihan;
+
+    do {
+
+        cout << "\n====================================\n";
+        cout << "         SISTEM VINA KLINIK\n";
+        cout << "====================================\n";
+
+        cout << "1. Admin\n";
+        cout << "2. Pasien\n";
+        cout << "3. Keluar\n";
+        cout << "Pilih Menu : ";
+        cin >> pilihan;
+
+        switch(pilihan) {
+
+            case 1:
+                menuAdmin();
+                break;
+
+            case 2:
+                menuPasien();
+                break;
+
+            case 3:
+                cout << "\nProgram selesai.\n";
+                break;
+
+            default:
+                cout << "\nMenu tidak tersedia.\n";
+        }
+
+    } while(pilihan != 3);
+
+    return 0;
+}
